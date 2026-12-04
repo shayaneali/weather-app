@@ -6,6 +6,8 @@ var pressureUnit = "hPa"; // hPa or inHg (pressure toggle, independent of temp u
 var currentCity = "Lahore";
 var lastPressureMb = null; // last shown pressure, so the toggle re-renders without a refetch
 var lastPressureIn = null;
+var lastMain = null; // main city's current weather, kept for the compare view
+var lastCompare = null; // compared city's current weather
 
 // get elements from the page
 var cityInput = document.getElementById("cityInput");
@@ -136,6 +138,56 @@ function getWeather(place) {
     });
 }
 
+// ----- compare cities: fetch a second city's current weather and show
+// both cities' temperature and conditions side by side -----
+function renderCompare() {
+  if (!lastMain || !lastCompare) return;
+  document.getElementById("compareMainName").textContent = lastMain.name;
+  document.getElementById("compareMainIcon").src = iconUrl(lastMain.icon);
+  document.getElementById("compareMainTemp").textContent = pickTemp(lastMain.temp_c, lastMain.temp_f);
+  document.getElementById("compareMainDesc").textContent = lastMain.condition;
+  document.getElementById("compareOtherName").textContent = lastCompare.name;
+  document.getElementById("compareOtherIcon").src = iconUrl(lastCompare.icon);
+  document.getElementById("compareOtherTemp").textContent = pickTemp(lastCompare.temp_c, lastCompare.temp_f);
+  document.getElementById("compareOtherDesc").textContent = lastCompare.condition;
+  document.getElementById("compareSection").classList.remove("hidden");
+}
+
+function getCompareWeather(place) {
+  if (!API_KEY) {
+    document.getElementById("compareMessage").textContent = "Please add your API key in script.js first.";
+    return;
+  }
+  if (!lastMain) {
+    document.getElementById("compareMessage").textContent = "Search a city first, then compare.";
+    return;
+  }
+  document.getElementById("compareMessage").textContent = "Loading comparison...";
+  var url = "https://api.weatherapi.com/v1/current.json?key=" + API_KEY + "&q=" + encodeURIComponent(place) + "&aqi=no";
+  fetch(url)
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data.error) {
+        document.getElementById("compareMessage").textContent =
+          data.error.code === 1006 ? "Compare city not found. Please try a different name." : data.error.message;
+        return;
+      }
+      lastCompare = {
+        name: data.location.name + ", " + data.location.country,
+        temp_c: data.current.temp_c,
+        temp_f: data.current.temp_f,
+        condition: data.current.condition.text,
+        icon: data.current.condition.icon
+      };
+      document.getElementById("compareMessage").textContent = "";
+      renderCompare();
+    })
+    .catch(function (error) {
+      console.log(error);
+      document.getElementById("compareMessage").textContent = "Something went wrong. Check your internet connection.";
+    });
+}
+
 // ----- show the main card -----
 function showCurrentWeather(data, forecast) {
   var cur = data.current;
@@ -163,6 +215,15 @@ function showCurrentWeather(data, forecast) {
   document.getElementById("dewPoint").textContent = pickTemp(cur.dewpoint_c, cur.dewpoint_f);
   document.getElementById("sunrise").textContent = astro.sunrise;
   document.getElementById("sunset").textContent = astro.sunset;
+
+  lastMain = {
+    name: data.location.name + ", " + data.location.country,
+    temp_c: cur.temp_c,
+    temp_f: cur.temp_f,
+    condition: cur.condition.text,
+    icon: cur.condition.icon
+  };
+  renderCompare(); // keep the compare view in step when the main city changes
 
   message.classList.add("hidden");
   weatherCard.classList.remove("hidden");
@@ -266,12 +327,29 @@ for (var i = 0; i < cityButtons.length; i++) {
   });
 }
 
+// compare button + Enter key in the compare box
+var compareInput = document.getElementById("compareInput");
+document.getElementById("compareBtn").addEventListener("click", function () {
+  var city = compareInput.value.trim();
+  if (city === "") {
+    document.getElementById("compareMessage").textContent = "Please type a second city name.";
+    return;
+  }
+  getCompareWeather(city);
+});
+compareInput.addEventListener("keypress", function (e) {
+  if (e.key === "Enter") {
+    document.getElementById("compareBtn").click();
+  }
+});
+
 // unit buttons
 celsiusBtn.addEventListener("click", function () {
   unit = "metric";
   celsiusBtn.classList.add("active");
   fahrenheitBtn.classList.remove("active");
   getWeather(currentCity);
+  renderCompare(); // refresh the compare temps in the new unit without waiting for the refetch
 });
 
 fahrenheitBtn.addEventListener("click", function () {
@@ -279,6 +357,7 @@ fahrenheitBtn.addEventListener("click", function () {
   fahrenheitBtn.classList.add("active");
   celsiusBtn.classList.remove("active");
   getWeather(currentCity);
+  renderCompare(); // refresh the compare temps in the new unit without waiting for the refetch
 });
 
 // pressure unit buttons (hPa / inHg) — re-render the stored value, no refetch
