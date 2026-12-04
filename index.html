@@ -60,6 +60,31 @@
     </div>
   </div>
 
+  <!-- compare cities -->
+  <div class="compare-box">
+    <input type="text" id="compareInput" placeholder="Compare with another city...">
+    <button id="compareBtn">Compare</button>
+  </div>
+
+  <div id="compareSection" class="hidden">
+    <h3>Compare Cities</h3>
+    <div class="compare-row">
+      <div class="compare-card">
+        <h4 id="compareMainName"></h4>
+        <img id="compareMainIcon" src="" alt="weather icon">
+        <p id="compareMainTemp" class="compare-temp"></p>
+        <p id="compareMainDesc"></p>
+      </div>
+      <div class="compare-card">
+        <h4 id="compareOtherName"></h4>
+        <img id="compareOtherIcon" src="" alt="weather icon">
+        <p id="compareOtherTemp" class="compare-temp"></p>
+        <p id="compareOtherDesc"></p>
+      </div>
+    </div>
+    <p id="compareMessage"></p>
+  </div>
+
   <!-- hourly -->
   <div id="hourlySection" class="hidden">
     <h3>Hourly Forecast</h3>
