@@ -377,3 +377,23 @@ pressureInHgBtn.addEventListener("click", function () {
 
 // load default city when page opens
 getWeather("Lahore");
+
+// Daily tip, moon phase, day/night indicator, print report.
+(function(){
+ const tips=["Carry water on hot days.","Check the hourly forecast before travelling.","Dress in layers when temperatures swing.","Keep an umbrella handy when rain is likely.","Use sunscreen even on cloudy days.","Windy day? Secure loose items outside.","Cold morning? Warm up before exercise."];
+ const now=new Date(), start=new Date(now.getFullYear(),0,0);
+ const day=Math.floor((now-start)/86400000);
+ const tip=document.getElementById("dailyTip"); if(tip)tip.textContent="💡 Daily tip: "+tips[day%tips.length];
+ const synodic=29.53058867, known=Date.UTC(2000,0,6,18,14);
+ const age=((now-known)/86400000)%synodic, illum=Math.round((1-Math.cos(2*Math.PI*age/synodic))/2*100);
+ const names=["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
+ const moon=document.getElementById("moonPhase"); if(moon)moon.textContent="🌙 Moon phase: "+names[Math.floor(((age/synodic)*8)+0.5)%8]+" ("+illum+"% illuminated)";
+ function parseTime(s){const m=(s||"").match(/(\d+):(\d+)\s*(AM|PM)/i);if(!m)return null;let h=+m[1]%12;if(/PM/i.test(m[3]))h+=12;return h*60+ +m[2];}
+ function dayNight(){const el=document.getElementById("dayNight");if(!el)return;const d=new Date(),mins=d.getHours()*60+d.getMinutes();
+  const sr=parseTime(document.getElementById("sunrise")?.textContent), ss=parseTime(document.getElementById("sunset")?.textContent);
+  const dayTime=(sr!==null&&ss!==null)?(mins>=sr&&mins<ss):(d.getHours()>=6&&d.getHours()<18);
+  el.textContent=dayTime?"☀️ Daytime":"🌙 Night-time";}
+ dayNight(); setInterval(dayNight,60000);
+ document.getElementById("printReportBtn")?.addEventListener("click",()=>window.print());
+})();
+
