@@ -175,3 +175,7 @@ button:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.extras{text-align:center;margin:1rem auto;max-width:640px}.extras p{margin:.35rem}
+@media print{.search-box,.quick-cities,.units,.compare-box,#printReportBtn,.footer{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
+
