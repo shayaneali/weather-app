@@ -8,6 +8,83 @@ var lastPressureMb = null; // last shown pressure, so the toggle re-renders with
 var lastPressureIn = null;
 var lastMain = null; // main city's current weather, kept for the compare view
 var lastCompare = null; // compared city's current weather
+var currentCityName = ""; // displayed "City, Country" of the loaded weather
+
+// ----- favorite cities (localStorage) -----
+// Saved as "City, Country" strings so quick-switch searches stay
+// unambiguous (e.g. two cities with the same name in different countries).
+var FAVORITES_KEY = "weather_favorite_cities";
+
+function getFavorites() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(FAVORITES_KEY));
+    return Array.isArray(saved) ? saved.filter(function (c) { return typeof c === "string" && c; }) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveFavorites(favorites) {
+  try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); } catch (e) {}
+}
+
+function isFavorite(city) {
+  return getFavorites().some(function (c) { return c.toLowerCase() === city.toLowerCase(); });
+}
+
+function renderFavorites() {
+  var list = document.getElementById("favoriteList");
+  var empty = document.getElementById("favoriteEmpty");
+  var btn = document.getElementById("favoriteBtn");
+  if (!list) return;
+  var favorites = getFavorites();
+  list.innerHTML = "";
+  favorites.forEach(function (city) {
+    var chip = document.createElement("span");
+    chip.className = "favorite-chip";
+    var switchBtn = document.createElement("button");
+    switchBtn.type = "button";
+    switchBtn.className = "favorite-city-btn";
+    switchBtn.textContent = "★ " + city;
+    switchBtn.title = "Show weather for " + city;
+    switchBtn.addEventListener("click", function () { getWeather(city); });
+    var removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "favorite-remove-btn";
+    removeBtn.textContent = "×";
+    removeBtn.title = "Remove " + city + " from favorites";
+    removeBtn.setAttribute("aria-label", "Remove " + city + " from favorites");
+    removeBtn.addEventListener("click", function () {
+      saveFavorites(getFavorites().filter(function (c) { return c.toLowerCase() !== city.toLowerCase(); }));
+      renderFavorites();
+    });
+    chip.appendChild(switchBtn);
+    chip.appendChild(removeBtn);
+    list.appendChild(chip);
+  });
+  if (empty) empty.classList.toggle("hidden", favorites.length > 0);
+  if (btn) {
+    var saved = currentCityName && isFavorite(currentCityName);
+    btn.textContent = saved
+      ? "★ Remove " + currentCityName + " from favorites"
+      : "☆ Add current city to favorites";
+  }
+}
+
+function toggleFavorite() {
+  if (!currentCityName) {
+    showMessage("Search a city first, then add it to favorites.");
+    return;
+  }
+  var favorites = getFavorites();
+  if (isFavorite(currentCityName)) {
+    favorites = favorites.filter(function (c) { return c.toLowerCase() !== currentCityName.toLowerCase(); });
+  } else {
+    favorites.push(currentCityName);
+  }
+  saveFavorites(favorites);
+  renderFavorites();
+}
 
 // get elements from the page
 var cityInput = document.getElementById("cityInput");
@@ -193,7 +270,9 @@ function showCurrentWeather(data, forecast) {
   var cur = data.current;
   var astro = forecast.forecast.forecastday[0].astro;
 
-  document.getElementById("cityName").textContent = data.location.name + ", " + data.location.country;
+  currentCityName = data.location.name + ", " + data.location.country;
+  document.getElementById("cityName").textContent = currentCityName;
+  renderFavorites(); // keep the add/remove favorite button in step with the shown city
   document.getElementById("description").textContent = cur.condition.text;
   document.getElementById("icon").src = iconUrl(cur.condition.icon);
   document.getElementById("temp").textContent = pickTemp(cur.temp_c, cur.temp_f);
@@ -374,6 +453,10 @@ pressureInHgBtn.addEventListener("click", function () {
   pressureHpaBtn.classList.remove("active");
   renderPressure();
 });
+
+// favorite cities: add/remove the shown city, chips quick-switch
+document.getElementById("favoriteBtn").addEventListener("click", toggleFavorite);
+renderFavorites();
 
 // load default city when page opens
 getWeather("Lahore");
