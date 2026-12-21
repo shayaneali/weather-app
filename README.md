@@ -14,6 +14,7 @@ https://apiweatherlive.netlify.app/
 ## Features
 - Search weather by city name, or press Enter to search
 - Quick city buttons: Lahore, London, New York, Tokyo, Dubai, Sydney
+- Favorite cities: save the shown city to a favorites list (localStorage), quick-switch between saved cities, and remove them with the × on each chip
 - "My location" button: weather for your current coordinates
 - °C / °F toggle
 - Current temperature, feels-like, condition and icon
