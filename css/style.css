@@ -177,5 +177,67 @@ button:hover {
 }
 
 .extras{text-align:center;margin:1rem auto;max-width:640px}.extras p{margin:.35rem}
-@media print{.search-box,.quick-cities,.units,.compare-box,#printReportBtn,.footer{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
+@media print{.search-box,.quick-cities,.favorites,.units,.compare-box,#printReportBtn,.footer{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
+
+/* favorite cities */
+.favorites {
+  margin: 14px auto 4px;
+  max-width: 640px;
+}
+
+.favorites h3 {
+  margin: 0 0 6px;
+}
+
+#favoriteBtn {
+  background: #ffcc00;
+  color: #222;
+}
+
+#favoriteBtn:hover {
+  background: #f0bd00;
+}
+
+.favorite-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.favorite-chip {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.favorite-city-btn {
+  background: white;
+  color: #1f5fae;
+  margin: 0;
+  border-radius: 5px 0 0 5px;
+}
+
+.favorite-city-btn:hover {
+  background: #e6f0fb;
+}
+
+.favorite-remove-btn {
+  background: white;
+  color: #b00020;
+  margin: 0;
+  padding: 10px 10px;
+  border-radius: 0 5px 5px 0;
+  border-left: 1px solid #d7e5f5;
+}
+
+.favorite-remove-btn:hover {
+  background: #fdecea;
+}
+
+#favoriteEmpty {
+  color: white;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
 
