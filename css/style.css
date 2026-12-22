@@ -241,3 +241,24 @@ button:hover {
   margin: 6px 0 0;
 }
 
+/* share weather */
+#shareBtn {
+  background: #ffcc00;
+  color: #222;
+}
+
+#shareBtn:hover {
+  background: #f0bd00;
+}
+
+#shareStatus {
+  color: #555;
+  font-size: 13px;
+  min-height: 1.2em;
+  margin: 6px 0 0;
+}
+
+@media print {
+  #shareBtn, #shareStatus { display: none !important; }
+}
+
