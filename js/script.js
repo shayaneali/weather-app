@@ -299,6 +299,11 @@ function showCurrentWeather(data, forecast) {
     name: data.location.name + ", " + data.location.country,
     temp_c: cur.temp_c,
     temp_f: cur.temp_f,
+    feelslike_c: cur.feelslike_c,
+    feelslike_f: cur.feelslike_f,
+    humidity: cur.humidity,
+    wind_kph: cur.wind_kph,
+    wind_mph: cur.wind_mph,
     condition: cur.condition.text,
     icon: cur.condition.icon
   };
@@ -457,6 +462,73 @@ pressureInHgBtn.addEventListener("click", function () {
 // favorite cities: add/remove the shown city, chips quick-switch
 document.getElementById("favoriteBtn").addEventListener("click", toggleFavorite);
 renderFavorites();
+
+// ----- share weather: one-line summary of the shown city, sent through
+// the Web Share API where available and copied to the clipboard otherwise.
+function weatherSummary() {
+  if (!lastMain) return "";
+  var wind = unit === "metric"
+    ? lastMain.wind_kph + " km/h"
+    : lastMain.wind_mph + " mph";
+  return lastMain.name + ": " + pickTemp(lastMain.temp_c, lastMain.temp_f) +
+    ", " + lastMain.condition +
+    " (feels like " + pickTemp(lastMain.feelslike_c, lastMain.feelslike_f) + ")" +
+    ", humidity " + lastMain.humidity + "%, wind " + wind +
+    " — via My Weather App";
+}
+
+function setShareStatus(text) {
+  var el = document.getElementById("shareStatus");
+  if (el) el.textContent = text;
+}
+
+function copySummary(summary) {
+  function done() { setShareStatus("Weather summary copied — paste it anywhere to share."); }
+  function failed() { setShareStatus(summary); } // last resort: show it to copy by hand
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(summary).then(done, function () {
+      copySummaryFallback(summary, done, failed);
+    });
+  } else {
+    copySummaryFallback(summary, done, failed);
+  }
+}
+
+function copySummaryFallback(summary, done, failed) {
+  var area = document.createElement("textarea");
+  area.value = summary;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(area);
+  if (ok) done(); else failed();
+}
+
+function shareWeather() {
+  var summary = weatherSummary();
+  if (!summary) {
+    setShareStatus("Search a city first, then share its weather.");
+    return;
+  }
+  if (navigator.share) {
+    navigator.share({ title: "Weather in " + lastMain.name, text: summary })
+      .then(function () { setShareStatus(""); })
+      .catch(function (error) {
+        // User closing the share sheet is not an error to report; any
+        // other failure falls back to copying the summary instead.
+        if (error && error.name === "AbortError") return;
+        copySummary(summary);
+      });
+  } else {
+    copySummary(summary);
+  }
+}
+
+document.getElementById("shareBtn").addEventListener("click", shareWeather);
 
 // load default city when page opens
 getWeather("Lahore");
