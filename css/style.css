@@ -262,3 +262,33 @@ button:hover {
   #shareBtn, #shareStatus { display: none !important; }
 }
 
+/* condition-based background theme: set from the current condition
+   text in js/script.js (data-condition-theme on <body>) */
+body {
+  transition: background 0.6s ease;
+}
+
+body[data-condition-theme="clear"] {
+  background: linear-gradient(#2f80ed, #f6d365);
+}
+
+body[data-condition-theme="clouds"] {
+  background: linear-gradient(#5f7c8a, #b8c6cf);
+}
+
+body[data-condition-theme="rain"] {
+  background: linear-gradient(#355c7d, #6c9ab0);
+}
+
+body[data-condition-theme="snow"] {
+  background: linear-gradient(#8fb8d8, #eef6fb);
+}
+
+body[data-condition-theme="thunderstorm"] {
+  background: linear-gradient(#232526, #414345);
+}
+
+@media print {
+  body[data-condition-theme] { background: #fff; }
+}
+
