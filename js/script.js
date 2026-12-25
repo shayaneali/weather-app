@@ -124,6 +124,30 @@ function formatHour(timeString) {
   return hours + ":00 " + ampm;
 }
 
+// ----- condition-based background theme -----
+// The page background follows the current condition: clear, clouds,
+// rain, snow or thunderstorm. Checked in this order so that e.g.
+// "Thundery outbreaks in nearby" wins over rain, and "Patchy light
+// snow with thunder" still lands on thunderstorm.
+function conditionTheme(conditionText) {
+  var text = (conditionText || "").toLowerCase();
+  if (text.indexOf("thunder") !== -1) return "thunderstorm";
+  if (/snow|sleet|blizzard|ice/.test(text)) return "snow";
+  if (/rain|drizzle|shower/.test(text)) return "rain";
+  if (/cloud|overcast|mist|fog/.test(text)) return "clouds";
+  if (/sunny|clear/.test(text)) return "clear";
+  return ""; // unknown condition: keep the default background
+}
+
+function applyConditionTheme(conditionText) {
+  var theme = conditionTheme(conditionText);
+  if (theme) {
+    document.body.setAttribute("data-condition-theme", theme);
+  } else {
+    document.body.removeAttribute("data-condition-theme");
+  }
+}
+
 // show the stored pressure in the selected unit
 function renderPressure() {
   if (lastPressureMb === null) return; // nothing loaded yet
@@ -147,6 +171,7 @@ function hideAll() {
 // ----- show an error message from the API -----
 function showError(error) {
   hideAll();
+  document.body.removeAttribute("data-condition-theme"); // back to default background
   if (error.code === 1006) {
     showMessage("City not found. Please try a different name.");
   } else if (error.code === 2006 || error.code === 2007 || error.code === 2008) {
@@ -274,6 +299,7 @@ function showCurrentWeather(data, forecast) {
   document.getElementById("cityName").textContent = currentCityName;
   renderFavorites(); // keep the add/remove favorite button in step with the shown city
   document.getElementById("description").textContent = cur.condition.text;
+  applyConditionTheme(cur.condition.text); // background follows the condition
   document.getElementById("icon").src = iconUrl(cur.condition.icon);
   document.getElementById("temp").textContent = pickTemp(cur.temp_c, cur.temp_f);
   document.getElementById("feelsLike").textContent = "Feels like " + pickTemp(cur.feelslike_c, cur.feelslike_f);
