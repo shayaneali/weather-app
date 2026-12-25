@@ -16,6 +16,7 @@ https://apiweatherlive.netlify.app/
 - Quick city buttons: Lahore, London, New York, Tokyo, Dubai, Sydney
 - Favorite cities: save the shown city to a favorites list (localStorage), quick-switch between saved cities, and remove them with the × on each chip
 - Share weather: a Share weather button shares a one-line summary of the shown city (temperature, condition, feels-like, humidity, wind) through the Web Share API, copying it to the clipboard where sharing is unavailable
+- Condition-based background theme: the page background changes with the current condition — clear, clouds, rain, snow or thunderstorm — and resets to the default when a search fails
 - "My location" button: weather for your current coordinates
 - °C / °F toggle
 - Current temperature, feels-like, condition and icon
