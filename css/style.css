@@ -177,7 +177,7 @@ button:hover {
 }
 
 .extras{text-align:center;margin:1rem auto;max-width:640px}.extras p{margin:.35rem}
-@media print{.search-box,.quick-cities,.favorites,.units,.compare-box,#printReportBtn,.footer{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
+@media print{.search-box,.quick-cities,.favorites,.recent-searches,.units,.compare-box,#printReportBtn,.footer{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
 
 /* favorite cities */
 .favorites {
@@ -239,6 +239,71 @@ button:hover {
   color: white;
   font-size: 13px;
   margin: 6px 0 0;
+}
+
+/* recent searches */
+.recent-searches {
+  margin: 14px auto 4px;
+  max-width: 640px;
+}
+
+.recent-searches h3 {
+  margin: 0 0 6px;
+}
+
+.recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.recent-chip {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.recent-city-btn {
+  background: rgba(255, 255, 255, 0.85);
+  color: #1f5fae;
+  margin: 0;
+  border-radius: 5px 0 0 5px;
+}
+
+.recent-city-btn:hover {
+  background: white;
+}
+
+.recent-remove-btn {
+  background: rgba(255, 255, 255, 0.85);
+  color: #b00020;
+  margin: 0;
+  padding: 10px 10px;
+  border-radius: 0 5px 5px 0;
+  border-left: 1px solid #d7e5f5;
+}
+
+.recent-remove-btn:hover {
+  background: #fdecea;
+}
+
+#recentEmpty {
+  color: white;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+#clearRecentBtn {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+#clearRecentBtn:hover {
+  background: rgba(255, 255, 255, 0.15);
 }
 
 /* share weather */
