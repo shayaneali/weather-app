@@ -47,7 +47,7 @@ function renderFavorites() {
     switchBtn.className = "favorite-city-btn";
     switchBtn.textContent = "★ " + city;
     switchBtn.title = "Show weather for " + city;
-    switchBtn.addEventListener("click", function () { getWeather(city); });
+    switchBtn.addEventListener("click", function () { recordNextSearch = true; getWeather(city); });
     var removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.className = "favorite-remove-btn";
@@ -69,6 +69,74 @@ function renderFavorites() {
       ? "★ Remove " + currentCityName + " from favorites"
       : "☆ Add current city to favorites";
   }
+}
+
+// ----- recent searches (localStorage) -----
+// The last cities the user actually searched, most recent first, capped
+// at 6. A search is recorded only when it succeeds (see
+// showCurrentWeather), under its resolved "City, Country" name, so
+// failed searches and the default city on page load never appear.
+// Re-searching a city moves it back to the front instead of duplicating.
+var RECENT_KEY = "weather_recent_searches";
+var RECENT_MAX = 6;
+var recordNextSearch = false; // set by user search actions, consumed on success
+
+function getRecentSearches() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(RECENT_KEY));
+    return Array.isArray(saved) ? saved.filter(function (c) { return typeof c === "string" && c; }).slice(0, RECENT_MAX) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecentSearches(recent) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent.slice(0, RECENT_MAX))); } catch (e) {}
+}
+
+function addRecentSearch(city) {
+  if (!city) return;
+  var recent = getRecentSearches().filter(function (c) { return c.toLowerCase() !== city.toLowerCase(); });
+  recent.unshift(city);
+  saveRecentSearches(recent);
+  renderRecentSearches();
+}
+
+function renderRecentSearches() {
+  var list = document.getElementById("recentList");
+  var empty = document.getElementById("recentEmpty");
+  var clearBtn = document.getElementById("clearRecentBtn");
+  if (!list) return;
+  var recent = getRecentSearches();
+  list.innerHTML = "";
+  recent.forEach(function (city) {
+    var chip = document.createElement("span");
+    chip.className = "recent-chip";
+    var searchBtnEl = document.createElement("button");
+    searchBtnEl.type = "button";
+    searchBtnEl.className = "recent-city-btn";
+    searchBtnEl.textContent = "🕘 " + city;
+    searchBtnEl.title = "Search weather for " + city + " again";
+    searchBtnEl.addEventListener("click", function () {
+      recordNextSearch = true;
+      getWeather(city);
+    });
+    var removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "recent-remove-btn";
+    removeBtn.textContent = "×";
+    removeBtn.title = "Remove " + city + " from recent searches";
+    removeBtn.setAttribute("aria-label", "Remove " + city + " from recent searches");
+    removeBtn.addEventListener("click", function () {
+      saveRecentSearches(getRecentSearches().filter(function (c) { return c.toLowerCase() !== city.toLowerCase(); }));
+      renderRecentSearches();
+    });
+    chip.appendChild(searchBtnEl);
+    chip.appendChild(removeBtn);
+    list.appendChild(chip);
+  });
+  if (empty) empty.classList.toggle("hidden", recent.length > 0);
+  if (clearBtn) clearBtn.classList.toggle("hidden", recent.length === 0);
 }
 
 function toggleFavorite() {
@@ -170,6 +238,7 @@ function hideAll() {
 
 // ----- show an error message from the API -----
 function showError(error) {
+  recordNextSearch = false; // failed searches are not remembered
   hideAll();
   document.body.removeAttribute("data-condition-theme"); // back to default background
   if (error.code === 1006) {
@@ -235,6 +304,7 @@ function getWeather(place) {
     })
     .catch(function (error) {
       console.log(error);
+      recordNextSearch = false;
       hideAll();
       showMessage("Something went wrong. Check your internet connection.");
     });
@@ -298,6 +368,10 @@ function showCurrentWeather(data, forecast) {
   currentCityName = data.location.name + ", " + data.location.country;
   document.getElementById("cityName").textContent = currentCityName;
   renderFavorites(); // keep the add/remove favorite button in step with the shown city
+  if (recordNextSearch) {
+    recordNextSearch = false;
+    addRecentSearch(currentCityName); // remember this searched city for one-tap re-search
+  }
   document.getElementById("description").textContent = cur.condition.text;
   applyConditionTheme(cur.condition.text); // background follows the condition
   document.getElementById("icon").src = iconUrl(cur.condition.icon);
@@ -402,6 +476,7 @@ searchBtn.addEventListener("click", function () {
     showMessage("Please type a city name.");
     return;
   }
+  recordNextSearch = true;
   getWeather(city);
 });
 
@@ -421,6 +496,7 @@ locationBtn.addEventListener("click", function () {
   navigator.geolocation.getCurrentPosition(
     function (position) {
       // WeatherAPI accepts "lat,lon" as the place
+      recordNextSearch = true;
       getWeather(position.coords.latitude + "," + position.coords.longitude);
     },
     function () {
@@ -433,6 +509,7 @@ locationBtn.addEventListener("click", function () {
 var cityButtons = document.getElementsByClassName("city-btn");
 for (var i = 0; i < cityButtons.length; i++) {
   cityButtons[i].addEventListener("click", function () {
+    recordNextSearch = true;
     getWeather(this.textContent);
   });
 }
@@ -488,6 +565,13 @@ pressureInHgBtn.addEventListener("click", function () {
 // favorite cities: add/remove the shown city, chips quick-switch
 document.getElementById("favoriteBtn").addEventListener("click", toggleFavorite);
 renderFavorites();
+
+// recent searches: chips re-search with one tap; clear wipes the history
+document.getElementById("clearRecentBtn").addEventListener("click", function () {
+  saveRecentSearches([]);
+  renderRecentSearches();
+});
+renderRecentSearches();
 
 // ----- share weather: one-line summary of the shown city, sent through
 // the Web Share API where available and copied to the clipboard otherwise.
